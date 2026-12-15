@@ -14,6 +14,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import androidx.media3.common.C
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MimeTypes
 import androidx.media3.common.util.UnstableApi
@@ -148,12 +149,15 @@ class MergeViewModel(app: Application) : AndroidViewModel(app) {
                 .setEffects(effects)
                 .build()
         }
-        val sequence = EditedMediaItemSequence.Builder(*items.toTypedArray()).build()
+        val sequence = EditedMediaItemSequence.Builder(*items.toTypedArray())
+            .experimentalSetForceAudioTrack(true) // clip không có tiếng vẫn được chèn âm thanh im lặng
+            .build()
         val composition = Composition.Builder(sequence).build()
 
         val t = Transformer.Builder(context)
             .setVideoMimeType(MimeTypes.VIDEO_H264)
             .setAudioMimeType(MimeTypes.AUDIO_AAC)
+            .setMaxDelayBetweenMuxerSamplesMs(C.TIME_UNSET) // không ngắt khi máy xử lý chậm
             .addListener(object : Transformer.Listener {
                 override fun onCompleted(composition: Composition, exportResult: ExportResult) {
                     progressJob?.cancel()
