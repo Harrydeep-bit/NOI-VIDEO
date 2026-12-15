@@ -149,10 +149,10 @@ class MergeViewModel(app: Application) : AndroidViewModel(app) {
                 .setEffects(effects)
                 .build()
         }
-        val sequence = EditedMediaItemSequence.Builder(*items.toTypedArray())
+        val sequence = EditedMediaItemSequence.Builder(*items.toTypedArray()).build()
+        val composition = Composition.Builder(sequence)
             .experimentalSetForceAudioTrack(true) // clip không có tiếng vẫn được chèn âm thanh im lặng
             .build()
-        val composition = Composition.Builder(sequence).build()
 
         val t = Transformer.Builder(context)
             .setVideoMimeType(MimeTypes.VIDEO_H264)
